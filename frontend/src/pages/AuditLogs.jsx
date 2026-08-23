@@ -28,7 +28,7 @@ export default function AuditLogs() {
         ) : items.length === 0 ? (
           <EmptyState icon={ScrollText} title="No audit entries" description="Activity like logins, settings changes, and message sends will appear here." />
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm min-w-[560px]">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-ink-600 border-b border-ink-100">
                 <th className="px-4 py-3 font-medium">Action</th>
@@ -47,7 +47,7 @@ export default function AuditLogs() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </Card>
     </div>

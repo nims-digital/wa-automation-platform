@@ -56,7 +56,7 @@ export default function WhatsAppSettings() {
 
   return (
     <div className="space-y-5">
-      <Card className="p-5 flex items-center justify-between">
+      <Card className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="font-display text-base text-ink-900">Webhook verification</div>
           <p className="text-xs text-ink-600 mt-0.5">
@@ -72,7 +72,7 @@ export default function WhatsAppSettings() {
 
       <Card className="p-5 space-y-4">
         <div className="font-display text-base text-ink-900">Credentials</div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Access Token" hint={`Currently: ${config.accessTokenMasked || 'not set'}`}>
             <input
               type="password"

@@ -32,8 +32,8 @@ export default function Contacts() {
 
   return (
     <div className="h-full overflow-y-auto p-6">
-      <div className="flex items-center justify-between mb-4">
-        <div className="relative w-80">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+        <div className="relative w-full sm:w-80">
           <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-600" />
           <input
             value={search}
@@ -54,7 +54,8 @@ export default function Contacts() {
         ) : items.length === 0 ? (
           <EmptyState icon={Users2} title="No contacts yet" description="Contacts appear automatically as customers message you on WhatsApp." />
         ) : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[640px]">
             <thead>
               <tr className="text-left text-[11px] uppercase tracking-wide text-ink-600 border-b border-ink-100">
                 <th className="px-4 py-3 font-medium">Contact</th>
@@ -93,6 +94,7 @@ export default function Contacts() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
 

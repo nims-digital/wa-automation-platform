@@ -50,7 +50,7 @@ export default function AIAgentSettings() {
 
       <Card className="p-5 space-y-4">
         <div className="font-display text-base text-ink-900">Provider & model</div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Provider">
             <select {...field('provider')} className="input">
               <option value="anthropic">Anthropic</option>

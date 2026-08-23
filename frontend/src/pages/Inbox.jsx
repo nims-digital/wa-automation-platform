@@ -8,7 +8,7 @@ import MessageComposer from '../components/MessageComposer';
 import ContactPanel from '../components/ContactPanel';
 import ModeSwitcher from '../components/ModeSwitcher';
 import { EmptyState } from '../components/ui';
-import { MessagesSquare } from 'lucide-react';
+import { MessagesSquare, ChevronLeft, Info } from 'lucide-react';
 import { format, isSameDay } from 'date-fns';
 
 export default function Inbox() {
@@ -25,6 +25,7 @@ export default function Inbox() {
   const [msgLoading, setMsgLoading] = useState(false);
   const [aiSuggestion, setAiSuggestion] = useState(null);
   const [sending, setSending] = useState(false);
+  const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'contact' — mobile only
 
   const scrollRef = useRef(null);
 
@@ -44,6 +45,7 @@ export default function Inbox() {
 
   const openConversation = async (conv) => {
     setActive(conv);
+    setMobileView('chat');
     setMsgLoading(true);
     setAiSuggestion(null);
     try {
@@ -174,34 +176,55 @@ export default function Inbox() {
 
   return (
     <div className="h-full flex">
-      <ChatList
-        items={conversations}
-        activeId={active?._id}
-        onSelect={openConversation}
-        filter={filter}
-        onFilterChange={setFilter}
-        search={search}
-        onSearchChange={setSearch}
-        loading={listLoading}
-      />
+      <div className={`${mobileView === 'list' ? 'flex' : 'hidden'} md:flex w-full md:w-auto`}>
+        <ChatList
+          items={conversations}
+          activeId={active?._id}
+          onSelect={openConversation}
+          filter={filter}
+          onFilterChange={setFilter}
+          search={search}
+          onSearchChange={setSearch}
+          loading={listLoading}
+        />
+      </div>
 
-      <div className="flex-1 flex flex-col min-w-0 bg-paper-dim">
+      <div className={`${mobileView === 'chat' ? 'flex' : 'hidden'} md:flex flex-1 flex-col min-w-0 bg-paper-dim w-full`}>
         {!active ? (
           <EmptyState icon={MessagesSquare} title="Select a conversation" description="Choose a conversation from the list to view the chat history." />
         ) : (
           <>
-            <div className="h-14 shrink-0 border-b border-ink-100 bg-white flex items-center justify-between px-4">
-              <div>
-                <div className="text-sm font-medium text-ink-900">{active.contact?.displayName || active.contact?.phoneNumber}</div>
-                <div className="text-[11px] text-ink-600">{active.contact?.phoneNumber}</div>
+            <div className="h-14 shrink-0 border-b border-ink-100 bg-white flex items-center justify-between px-2 sm:px-4 gap-2">
+              <div className="flex items-center gap-1 min-w-0">
+                <button
+                  onClick={() => setMobileView('list')}
+                  className="md:hidden shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50"
+                  aria-label="Back to conversations"
+                >
+                  <ChevronLeft size={19} />
+                </button>
+                <button
+                  onClick={() => setMobileView('contact')}
+                  className="min-w-0 text-left"
+                >
+                  <div className="text-sm font-medium text-ink-900 truncate">{active.contact?.displayName || active.contact?.phoneNumber}</div>
+                  <div className="text-[11px] text-ink-600 truncate">{active.contact?.phoneNumber}</div>
+                </button>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 {active.mode === 'HUMAN' && lastInboundText && (
-                  <button onClick={requestSuggestion} className="text-xs border border-sage-300 text-sage-700 px-2.5 py-1.5 rounded-lg hover:bg-sage-50">
+                  <button onClick={requestSuggestion} className="hidden sm:inline-flex text-xs border border-sage-300 text-sage-700 px-2.5 py-1.5 rounded-lg hover:bg-sage-50">
                     Suggest reply
                   </button>
                 )}
-                <ModeSwitcher mode={active.mode} onChange={handleModeChange} />
+                <ModeSwitcher mode={active.mode} onChange={handleModeChange} size="sm" />
+                <button
+                  onClick={() => setMobileView('contact')}
+                  className="md:hidden shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50"
+                  aria-label="View contact info"
+                >
+                  <Info size={18} />
+                </button>
               </div>
             </div>
 
@@ -238,10 +261,22 @@ export default function Inbox() {
         )}
       </div>
 
-      <ContactPanel
-        contact={active?.contact}
-        onContactUpdated={(updated) => setActive((prev) => ({ ...prev, contact: updated }))}
-      />
+      <div className={`${mobileView === 'contact' ? 'flex' : 'hidden'} md:flex flex-col w-full md:w-auto`}>
+        <div className="md:hidden h-14 shrink-0 border-b border-ink-100 bg-white flex items-center px-2 gap-1">
+          <button
+            onClick={() => setMobileView('chat')}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50"
+            aria-label="Back to chat"
+          >
+            <ChevronLeft size={19} />
+          </button>
+          <span className="text-sm font-medium text-ink-900">Contact info</span>
+        </div>
+        <ContactPanel
+          contact={active?.contact}
+          onContactUpdated={(updated) => setActive((prev) => ({ ...prev, contact: updated }))}
+        />
+      </div>
     </div>
   );
 }

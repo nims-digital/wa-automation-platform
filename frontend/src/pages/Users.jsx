@@ -50,16 +50,16 @@ export default function Users() {
 
   return (
     <div className="h-full overflow-y-auto p-6 max-w-3xl">
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
         <p className="text-sm text-ink-600">Administrators can manage agent access. Agents never see credentials or secrets.</p>
-        <button onClick={() => setShowCreate((s) => !s)} className="btn-primary flex items-center gap-1.5">
+        <button onClick={() => setShowCreate((s) => !s)} className="btn-primary flex items-center justify-center gap-1.5 shrink-0">
           <Plus size={15} /> Add user
         </button>
       </div>
 
       {showCreate && (
         <Card className="p-5 mb-5">
-          <form onSubmit={createUser} className="grid grid-cols-2 gap-3">
+          <form onSubmit={createUser} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input required placeholder="Full name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input" />
             <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input" />
             <input required type="password" placeholder="Password (8+ characters)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input" />
@@ -73,7 +73,7 @@ export default function Users() {
       )}
 
       <Card>
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm min-w-[560px]">
           <thead>
             <tr className="text-left text-[11px] uppercase tracking-wide text-ink-600 border-b border-ink-100">
               <th className="px-4 py-3 font-medium">Name</th>
@@ -105,7 +105,7 @@ export default function Users() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </Card>
 
       <div className="flex items-start gap-2 mt-4 text-xs text-ink-600">

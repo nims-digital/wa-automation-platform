@@ -21,7 +21,7 @@ export default function Analytics() {
 
   return (
     <div className="h-full overflow-y-auto p-6 space-y-5">
-      <div className="flex gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <button
             key={p.key}
@@ -42,13 +42,15 @@ export default function Analytics() {
         ) : data.perDay.length === 0 ? (
           <p className="text-sm text-ink-600">No messages in this range yet.</p>
         ) : (
-          <div className="flex items-end gap-2 h-40">
-            {data.perDay.map((d) => (
-              <div key={d._id} className="flex-1 flex flex-col items-center gap-1.5">
-                <div className="w-full bg-ink-900 rounded-t-sm" style={{ height: `${(d.count / maxPerDay) * 100}%`, minHeight: 4 }} />
-                <span className="text-[9px] text-ink-600 rotate-0">{d._id.slice(5)}</span>
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <div className="flex items-end gap-2 h-40 min-w-[480px] sm:min-w-0">
+              {data.perDay.map((d) => (
+                <div key={d._id} className="flex-1 flex flex-col items-center gap-1.5">
+                  <div className="w-full bg-ink-900 rounded-t-sm" style={{ height: `${(d.count / maxPerDay) * 100}%`, minHeight: 4 }} />
+                  <span className="text-[9px] text-ink-600 whitespace-nowrap">{d._id.slice(5)}</span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </Card>

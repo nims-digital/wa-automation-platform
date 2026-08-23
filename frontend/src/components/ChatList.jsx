@@ -15,7 +15,7 @@ const FILTERS = [
 
 export default function ChatList({ items, activeId, onSelect, filter, onFilterChange, search, onSearchChange, loading }) {
   return (
-    <div className="w-80 shrink-0 border-r border-ink-100 flex flex-col h-full bg-white">
+    <div className="w-full md:w-80 shrink-0 border-r border-ink-100 flex flex-col h-full bg-white">
       <div className="p-3 border-b border-ink-100 space-y-2.5">
         <div className="relative">
           <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-600" />

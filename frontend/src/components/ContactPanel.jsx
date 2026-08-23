@@ -11,7 +11,7 @@ export default function ContactPanel({ contact, onContactUpdated }) {
   const [savingNote, setSavingNote] = useState(false);
 
   if (!contact) {
-    return <div className="w-72 shrink-0 border-l border-ink-100 bg-white" />;
+    return <div className="hidden md:block w-72 shrink-0 border-l border-ink-100 bg-white" />;
   }
 
   const toggleTag = async (tag) => {
@@ -33,7 +33,7 @@ export default function ContactPanel({ contact, onContactUpdated }) {
   };
 
   return (
-    <div className="w-72 shrink-0 border-l border-ink-100 bg-white h-full overflow-y-auto">
+    <div className="w-full md:w-72 shrink-0 border-l border-ink-100 bg-white h-full overflow-y-auto">
       <div className="p-5 border-b border-ink-100 text-center">
         <div className="w-14 h-14 rounded-full bg-ink-900 text-white flex items-center justify-center text-lg font-medium mx-auto mb-2">
           {(contact.displayName || contact.phoneNumber || '?').slice(0, 1).toUpperCase()}

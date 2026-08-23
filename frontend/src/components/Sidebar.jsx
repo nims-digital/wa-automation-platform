@@ -29,7 +29,7 @@ export default function Sidebar({ open, onClose }) {
     >
       <div className="px-5 py-6 border-b border-ink-800 flex items-start justify-between">
         <div>
-          <div className="font-display text-2xl tracking-tight">NSK</div>
+          <div className="font-display text-2xl tracking-tight">Elite, inc.</div>
           <div className="text-[11px] text-ink-100/70 mt-0.5 leading-snug">
             The Winner's Academy
             <br />

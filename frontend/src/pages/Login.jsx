@@ -32,8 +32,8 @@ export default function Login() {
           <div className="w-12 h-12 rounded-full bg-brass-500 flex items-center justify-center mb-4">
             <GraduationCap size={24} className="text-white" />
           </div>
-          <div className="font-display text-3xl text-white">NSK</div>
-          <div className="text-brass-400 text-xs tracking-wide mt-1">knowledge • Discipline • Success</div>
+          <div className="font-display text-3xl text-white">Elite, inc.</div>
+          <div className="text-brass-400 text-xs tracking-wide mt-1">The Winner's Academy</div>
         </div>
 
         <div className="bg-white rounded-2xl p-8 shadow-xl">

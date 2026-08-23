@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Users2, BarChart3, Bot, FileText,
-  ShieldCheck, ScrollText, Settings, UserCircle,
+  ShieldCheck, ScrollText, Settings, UserCircle, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -17,19 +17,28 @@ const NAV = [
   { to: '/settings', label: 'Settings', icon: Settings, adminOnly: true },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ open, onClose }) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'administrator';
 
   return (
-    <aside className="w-60 shrink-0 h-full bg-ink-900 text-ink-50 flex flex-col">
-      <div className="px-5 py-6 border-b border-ink-800">
-        <div className="font-display text-2xl tracking-tight">NSK</div>
-        <div className="text-[11px] text-ink-100/70 mt-0.5 leading-snug">
-          The Winner's Academy
-          <br />
-          <span className="text-brass-400 tracking-wide">knowledge • Discipline • Success</span>
+    <aside
+      className={`w-64 shrink-0 h-full bg-ink-900 text-ink-50 flex flex-col fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 ease-out
+      md:static md:z-auto md:translate-x-0 md:w-60
+      ${open ? 'translate-x-0' : '-translate-x-full'}`}
+    >
+      <div className="px-5 py-6 border-b border-ink-800 flex items-start justify-between">
+        <div>
+          <div className="font-display text-2xl tracking-tight">NSK</div>
+          <div className="text-[11px] text-ink-100/70 mt-0.5 leading-snug">
+            The Winner's Academy
+            <br />
+            <span className="text-brass-400 tracking-wide">knowledge • Discipline • Success</span>
+          </div>
         </div>
+        <button onClick={onClose} className="md:hidden text-ink-100/70 hover:text-white p-1 -mt-1 -mr-1">
+          <X size={20} />
+        </button>
       </div>
 
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
@@ -38,6 +47,7 @@ export default function Sidebar() {
             key={to}
             to={to}
             end={end}
+            onClick={onClose}
             className={({ isActive }) =>
               `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                 isActive ? 'bg-ink-800 text-white' : 'text-ink-100/80 hover:bg-ink-800/60 hover:text-white'
@@ -52,6 +62,7 @@ export default function Sidebar() {
 
       <NavLink
         to="/profile"
+        onClick={onClose}
         className={({ isActive }) =>
           `mx-2 mb-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm border-t border-ink-800 pt-4 ${
             isActive ? 'bg-ink-800' : 'hover:bg-ink-800/60'

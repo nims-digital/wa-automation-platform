@@ -1,4 +1,4 @@
-# NSK — WhatsApp Automation & AI Customer Support Platform
+# WhatsApp Automation & AI Customer Support Platform
 **The Winner's Academy** — knowledge • Discipline • Success
 
 A production-oriented WhatsApp Business CRM / shared inbox built on the **official Meta WhatsApp Cloud API**, MongoDB, and a real-time backend + React frontend. No Baileys, no whatsapp-web.js, no QR-code hacks — only Meta's official integration.

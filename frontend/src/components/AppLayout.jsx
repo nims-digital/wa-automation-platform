@@ -1,9 +1,8 @@
+import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 
-// Ordered longest-prefix-first so nested paths (e.g. /settings/database)
-// still resolve to the right title without needing a data router's useMatches.
 const TITLES = [
   { prefix: '/inbox', title: 'Inbox' },
   { prefix: '/contacts', title: 'Contacts' },
@@ -14,24 +13,32 @@ const TITLES = [
   { prefix: '/audit-logs', title: 'Audit Logs' },
   { prefix: '/settings', title: 'Settings' },
   { prefix: '/profile', title: 'Profile' },
-  { prefix: '/', title: 'Dashboard' },
 ];
 
 function titleForPath(pathname) {
   if (pathname === '/') return 'Dashboard';
-  const match = TITLES.find((t) => t.prefix !== '/' && pathname.startsWith(t.prefix));
+  const match = TITLES.find((t) => pathname.startsWith(t.prefix));
   return match?.title || 'NSK';
 }
 
 export default function AppLayout() {
   const { pathname } = useLocation();
   const title = titleForPath(pathname);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen w-screen flex bg-paper overflow-hidden">
-      <Sidebar />
+    <div className="h-screen w-screen flex bg-paper overflow-hidden relative">
+      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-ink-950/40 z-30 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       <div className="flex-1 flex flex-col min-w-0">
-        <Topbar title={title} />
+        <Topbar title={title} onMenuClick={() => setSidebarOpen(true)} />
         <main className="flex-1 min-h-0 overflow-hidden">
           <Outlet />
         </main>

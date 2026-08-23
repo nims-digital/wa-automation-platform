@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: nsk-mongodb
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - nsk_mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: nsk_whatsapp
+
+  backend:
+    build: ./backend
+    container_name: nsk-backend
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    ports:
+      - '5000:5000'
+    env_file:
+      - ./backend/.env
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/nsk_whatsapp
+
+  frontend:
+    build: ./frontend
+    container_name: nsk-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '8080:80'
+
+volumes:
+  nsk_mongo_data:

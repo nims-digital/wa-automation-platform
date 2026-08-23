@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import { settingsApi } from '../api/resources';
+import { useToast } from '../context/ToastContext';
+import { Card } from '../components/ui';
+
+export default function AIAgentSettings() {
+  const toast = useToast();
+  const [config, setConfig] = useState(null);
+  const [apiKey, setApiKey] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    settingsApi.getAI().then((r) => setConfig(r.config));
+  }, []);
+
+  const field = (key) => ({
+    value: config?.[key] ?? '',
+    onChange: (e) => setConfig({ ...config, [key]: e.target.value }),
+  });
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const payload = { ...config };
+      if (apiKey) payload.apiKey = apiKey;
+      const { config: updated } = await settingsApi.updateAI(payload);
+      setConfig(updated);
+      setApiKey('');
+      toast.success('AI Agent settings saved.');
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!config) return <div className="p-6 text-sm text-ink-600">Loading…</div>;
+
+  return (
+    <div className="h-full overflow-y-auto p-6 max-w-3xl space-y-5">
+      <Card className="p-5">
+        <div className="flex items-center justify-between mb-1">
+          <div className="font-display text-lg text-ink-900">Enable AI Agent</div>
+          <Toggle checked={config.enabled} onChange={(v) => setConfig({ ...config, enabled: v })} />
+        </div>
+        <p className="text-xs text-ink-600">
+          When enabled, incoming messages on conversations in AI mode are answered automatically. Human-mode conversations are never touched.
+        </p>
+      </Card>
+
+      <Card className="p-5 space-y-4">
+        <div className="font-display text-base text-ink-900">Provider & model</div>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Provider">
+            <select {...field('provider')} className="input">
+              <option value="anthropic">Anthropic</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </Field>
+          <Field label="Model">
+            <input {...field('model')} className="input" placeholder="claude-sonnet-4-6" />
+          </Field>
+          <Field label="API key" hint={config.apiKeySet ? 'A key is currently set — leave blank to keep it.' : 'No key set yet.'}>
+            <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} className="input" placeholder="sk-…" />
+          </Field>
+          <Field label="Temperature">
+            <input type="number" step="0.1" min="0" max="1" {...field('temperature')} className="input" />
+          </Field>
+          <Field label="Max response length">
+            <input type="number" {...field('maxResponseLength')} className="input" />
+          </Field>
+          <Field label="Language">
+            <input {...field('language')} className="input" />
+          </Field>
+          <Field label="Tone">
+            <input {...field('tone')} className="input" />
+          </Field>
+        </div>
+      </Card>
+
+      <Card className="p-5 space-y-4">
+        <div className="font-display text-base text-ink-900">Prompting</div>
+        <Field label="System prompt">
+          <textarea {...field('systemPrompt')} rows={4} className="input" />
+        </Field>
+        <Field label="Business information" hint="Facts the AI can rely on — courses, fees, policies. Never invents beyond this.">
+          <textarea {...field('businessInformation')} rows={4} className="input" />
+        </Field>
+        <Field label="Greeting">
+          <input {...field('greeting')} className="input" />
+        </Field>
+        <Field label="Fallback message">
+          <input {...field('fallbackMessage')} className="input" />
+        </Field>
+      </Card>
+
+      <Card className="p-5 space-y-3">
+        <div className="font-display text-base text-ink-900">Hand off to a human when…</div>
+        {Object.entries({
+          onHumanRequest: 'Customer explicitly requests a human',
+          onComplaint: 'Customer makes a complaint',
+          onComplexQuestion: 'Question is complex',
+          onAdmissionCounselorRequest: 'Customer requests an admission counselor',
+          onUncertainty: 'AI is uncertain of the answer',
+        }).map(([key, label]) => (
+          <label key={key} className="flex items-center gap-2.5 text-sm text-ink-900">
+            <input
+              type="checkbox"
+              checked={config.handoffTriggers?.[key] ?? true}
+              onChange={(e) =>
+                setConfig({ ...config, handoffTriggers: { ...config.handoffTriggers, [key]: e.target.checked } })
+              }
+              className="accent-brass-600"
+            />
+            {label}
+          </label>
+        ))}
+      </Card>
+
+      <button onClick={save} disabled={saving} className="btn-primary">
+        {saving ? 'Saving…' : 'Save changes'}
+      </button>
+    </div>
+  );
+}
+
+function Field({ label, hint, children }) {
+  return (
+    <label className="block">
+      <span className="block text-xs font-medium text-ink-700 mb-1.5">{label}</span>
+      {children}
+      {hint && <span className="block text-[11px] text-ink-600 mt-1">{hint}</span>}
+    </label>
+  );
+}
+
+function Toggle({ checked, onChange }) {
+  return (
+    <button
+      onClick={() => onChange(!checked)}
+      className={`w-10 h-5.5 rounded-full transition-colors relative ${checked ? 'bg-sage-600' : 'bg-ink-100'}`}
+      style={{ height: 22, width: 40 }}
+    >
+      <span
+        className="absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white shadow transition-transform"
+        style={{ height: 18, width: 18, transform: `translateX(${checked ? 20 : 3}px)` }}
+      />
+    </button>
+  );
+}

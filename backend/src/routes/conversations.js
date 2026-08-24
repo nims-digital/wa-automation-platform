@@ -5,6 +5,7 @@ const msg = require('../controllers/messageController');
 const upload = require('../middleware/upload');
 
 router.get('/', conv.list);
+router.post('/start', upload.single('headerImage'), conv.startChat);
 router.get('/:id', conv.detail);
 router.get('/:id/messages', conv.messages);
 router.patch('/:id', conv.update);

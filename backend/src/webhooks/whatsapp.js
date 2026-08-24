@@ -2,8 +2,9 @@ const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
 
-const { Contact, Conversation, WhatsAppConfiguration } = require('../models');
+const { WhatsAppConfiguration } = require('../models');
 const { recordInboundMessage, applyStatusUpdate } = require('../services/messageService');
+const { getOrCreateContact, getOrCreateConversation } = require('../services/conversationService');
 const aiService = require('../services/ai');
 const metaMessages = require('../services/meta/messages');
 const { getIO } = require('../services/realtime');
@@ -74,29 +75,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-async function getOrCreateContact(waId, profile) {
-  let contact = await Contact.findOne({ waId });
-  if (!contact) {
-    contact = await Contact.create({
-      waId,
-      phoneNumber: waId,
-      displayName: profile?.name || '',
-    });
-  } else if (profile?.name && profile.name !== contact.displayName) {
-    contact.displayName = profile.name;
-    await contact.save();
-  }
-  return contact;
-}
-
-async function getOrCreateConversation(contact) {
-  let conversation = await Conversation.findOne({ contact: contact._id, state: { $ne: 'archived' } });
-  if (!conversation) {
-    conversation = await Conversation.create({ contact: contact._id, mode: 'AI' });
-  }
-  return conversation;
-}
-
 function extractMessagePayload(waMsg) {
   switch (waMsg.type) {
     case 'text':
@@ -134,8 +112,8 @@ async function handleIncomingMessages(value) {
   for (const waMsg of value.messages || []) {
     if (alreadyProcessed(waMsg.id)) continue;
 
-    const contact = await getOrCreateContact(waMsg.from, profileMap[waMsg.from]);
-    const conversation = await getOrCreateConversation(contact);
+    const contact = await getOrCreateContact(waMsg.from, profileMap[waMsg.from]?.name);
+    const conversation = await getOrCreateConversation(contact, 'AI');
     const payload = extractMessagePayload(waMsg);
 
     const message = await recordInboundMessage({

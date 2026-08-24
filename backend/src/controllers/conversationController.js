@@ -1,6 +1,10 @@
+const fs = require('fs');
 const { Conversation, Message, Contact } = require('../models');
 const { getIO } = require('../services/realtime');
 const { logAction } = require('../utils/audit');
+const { getOrCreateContact, getOrCreateConversation, normalizeWaId } = require('../services/conversationService');
+const { sendOutboundTemplate } = require('../services/messageService');
+const metaMedia = require('../services/meta/media');
 
 // GET /api/conversations?filter=unread|ai|human|assigned_to_me|unassigned|archived&search=&page=&limit=
 async function list(req, res) {
@@ -103,4 +107,91 @@ async function markRead(req, res) {
   res.json({ conversation });
 }
 
-module.exports = { list, detail, messages, update, markRead };
+// POST /api/conversations/start — begin a chat with a phone number that may not
+// exist as a contact yet. Since WhatsApp only allows free-form messages within an
+// open 24-hour customer window, the first message here MUST be an approved
+// template — which is how "image + text + buttons" as a first message works:
+// it's a template with an IMAGE header and BUTTONS components.
+// multipart/form-data: phoneNumber, name?, templateName, languageCode, bodyParams? (JSON array string), headerImage? (file)
+async function startChat(req, res) {
+  const { phoneNumber, name, templateName, languageCode, bodyParams } = req.body;
+
+  if (!phoneNumber || !templateName || !languageCode) {
+    return res.status(400).json({ error: 'Phone number, template name, and language code are required.' });
+  }
+
+  const waId = normalizeWaId(phoneNumber);
+  if (waId.length < 8) {
+    return res.status(400).json({ error: 'That phone number looks invalid — include the country code, e.g. 923001234567.' });
+  }
+
+  const contact = await getOrCreateContact(waId, name);
+  // Agent-initiated chats start in Human mode — the agent controls the outreach.
+  const conversation = await getOrCreateConversation(contact, 'HUMAN');
+  if (!conversation.assignedAgent) {
+    conversation.assignedAgent = req.user._id;
+    await conversation.save();
+  }
+
+  const components = [];
+  let headerImageRef = null;
+
+  if (req.file) {
+    try {
+      metaMedia.validateMedia('image', req.file.mimetype, req.file.size);
+      const mediaId = await metaMedia.uploadMedia(req.file.path, req.file.mimetype);
+      components.push({ type: 'header', parameters: [{ type: 'image', image: { id: mediaId } }] });
+      headerImageRef = { metaMediaId: mediaId };
+    } finally {
+      fs.unlink(req.file.path, () => {});
+    }
+  }
+
+  let parsedParams = [];
+  if (bodyParams) {
+    try {
+      parsedParams = JSON.parse(bodyParams);
+    } catch {
+      parsedParams = [];
+    }
+  }
+  if (parsedParams.length) {
+    components.push({ type: 'body', parameters: parsedParams.map((p) => ({ type: 'text', text: String(p) })) });
+  }
+
+  const previewText = parsedParams.length ? parsedParams.join(' · ') : `Template "${templateName}" sent`;
+
+  let message;
+  try {
+    message = await sendOutboundTemplate({
+      conversationId: conversation._id,
+      waId,
+      templateName,
+      languageCode,
+      components,
+      previewText,
+      headerImageRef,
+      senderUser: req.user._id,
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+
+  await logAction({
+    actor: req.user,
+    action: 'conversation.start',
+    targetType: 'Conversation',
+    targetId: conversation._id,
+    details: { phoneNumber: waId, templateName },
+    ip: req.ip,
+  });
+
+  const populated = await Conversation.findById(conversation._id)
+    .populate('contact')
+    .populate('assignedAgent', 'name email role');
+
+  getIO()?.emit('conversation:updated', populated);
+  res.status(201).json({ conversation: populated, message });
+}
+
+module.exports = { list, detail, messages, update, markRead, startChat };

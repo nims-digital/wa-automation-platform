@@ -113,4 +113,52 @@ async function applyStatusUpdate({ waMessageId, status, errorDetail }) {
   return message;
 }
 
-module.exports = { sendOutboundMessage, recordInboundMessage, applyStatusUpdate, touchConversation };
+// Sends a template message — used for starting a new chat or any send that must
+// go out as an approved template (e.g. outside the 24-hour customer service window).
+// Unlike sendOutboundMessage, this does not retry on failure: template errors
+// (unapproved template, wrong parameter count, disallowed category) are almost
+// always permanent, not transient.
+async function sendOutboundTemplate({
+  conversationId,
+  waId,
+  templateName,
+  languageCode,
+  components,
+  previewText,
+  headerImageRef,
+  senderUser,
+}) {
+  const message = await Message.create({
+    conversationId,
+    direction: 'outbound',
+    sender: 'agent',
+    senderUser: senderUser || null,
+    recipient: waId,
+    type: 'template',
+    text: previewText || `Template: ${templateName}`,
+    media: headerImageRef ? { metaMediaId: headerImageRef.metaMediaId, caption: previewText } : undefined,
+    metadata: { templateName, languageCode },
+    origin: 'human',
+    status: 'sending',
+  });
+  getIO()?.emit('message:created', message);
+
+  try {
+    const result = await metaMessages.sendTemplate(waId, templateName, languageCode, components);
+    message.waMessageId = result.messages?.[0]?.id;
+    message.status = 'sent';
+    await message.save();
+    getIO()?.emit('message:updated', message);
+    await touchConversation(conversationId, { direction: 'outbound', text: message.text, type: 'template', incrementUnread: false });
+    return message;
+  } catch (err) {
+    message.status = 'failed';
+    message.errorDetail = err.message;
+    await message.save();
+    getIO()?.emit('message:updated', message);
+    getIO()?.emit('message:failed', { conversationId, messageId: message._id, error: message.errorDetail });
+    throw err;
+  }
+}
+
+module.exports = { sendOutboundMessage, sendOutboundTemplate, recordInboundMessage, applyStatusUpdate, touchConversation };

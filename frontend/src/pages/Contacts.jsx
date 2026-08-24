@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { contactsApi } from '../api/resources';
-import { Search, Users2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Users2, ChevronLeft, ChevronRight, MessageSquarePlus } from 'lucide-react';
 import { Card, EmptyState, Badge } from '../components/ui';
 import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
+import PhoneActionMenu from '../components/PhoneActionMenu';
+import NewChatModal from '../components/NewChatModal';
 
 export default function Contacts() {
   const [items, setItems] = useState([]);
@@ -13,6 +15,10 @@ export default function Contacts() {
   const [loading, setLoading] = useState(true);
   const limit = 20;
   const navigate = useNavigate();
+
+  const [menuContact, setMenuContact] = useState(null); // contact whose phone-action menu is open
+  const [newChatPrefill, setNewChatPrefill] = useState(null); // { phone, name } | null
+  const [showNewChat, setShowNewChat] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -30,6 +36,17 @@ export default function Contacts() {
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
+  const openBlankNewChat = () => {
+    setNewChatPrefill(null);
+    setShowNewChat(true);
+  };
+
+  const openNewChatFor = (contact) => {
+    setMenuContact(null);
+    setNewChatPrefill({ phone: contact.phoneNumber, name: contact.displayName || '' });
+    setShowNewChat(true);
+  };
+
   return (
     <div className="h-full overflow-y-auto p-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
@@ -45,14 +62,19 @@ export default function Contacts() {
             className="input pl-8 text-sm"
           />
         </div>
-        <div className="text-xs text-ink-600">{total} contact{total === 1 ? '' : 's'}</div>
+        <div className="flex items-center gap-3">
+          <div className="text-xs text-ink-600">{total} contact{total === 1 ? '' : 's'}</div>
+          <button onClick={openBlankNewChat} className="btn-primary flex items-center gap-1.5 shrink-0">
+            <MessageSquarePlus size={15} /> New chat
+          </button>
+        </div>
       </div>
 
       <Card>
         {loading ? (
           <div className="p-6 text-sm text-ink-600">Loading contacts…</div>
         ) : items.length === 0 ? (
-          <EmptyState icon={Users2} title="No contacts yet" description="Contacts appear automatically as customers message you on WhatsApp." />
+          <EmptyState icon={Users2} title="No contacts yet" description="Contacts appear automatically as customers message you on WhatsApp, or start one yourself with New chat." />
         ) : (
           <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[640px]">
@@ -67,12 +89,8 @@ export default function Contacts() {
             </thead>
             <tbody>
               {items.map((c) => (
-                <tr
-                  key={c._id}
-                  onClick={() => navigate(`/inbox?contact=${c._id}`)}
-                  className="border-b border-ink-50 hover:bg-ink-50 cursor-pointer"
-                >
-                  <td className="px-4 py-3">
+                <tr key={c._id} className="border-b border-ink-50 hover:bg-ink-50">
+                  <td className="px-4 py-3 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-full bg-ink-900 text-white flex items-center justify-center text-xs font-medium">
                         {(c.displayName || c.phoneNumber || '?').slice(0, 1).toUpperCase()}
@@ -80,16 +98,30 @@ export default function Contacts() {
                       <span className="font-medium text-ink-900">{c.displayName || 'Unnamed'}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-ink-600">{c.phoneNumber}</td>
                   <td className="px-4 py-3">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setMenuContact(c);
+                      }}
+                      className="text-ink-600 hover:text-brass-600 hover:underline"
+                    >
+                      {c.phoneNumber}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
                     <div className="flex flex-wrap gap-1">
                       {(c.tags || []).slice(0, 3).map((t) => (
                         <Badge key={t} tone="brass">{t}</Badge>
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-ink-600">{c.totalMessages}</td>
-                  <td className="px-4 py-3 text-ink-600">{c.lastInteractionAt ? format(new Date(c.lastInteractionAt), 'MMM d, yyyy') : '—'}</td>
+                  <td className="px-4 py-3 text-ink-600 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
+                    {c.totalMessages}
+                  </td>
+                  <td className="px-4 py-3 text-ink-600 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
+                    {c.lastInteractionAt ? format(new Date(c.lastInteractionAt), 'MMM d, yyyy') : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -119,6 +151,29 @@ export default function Contacts() {
           </button>
         </div>
       )}
+
+      <PhoneActionMenu
+        open={!!menuContact}
+        phoneNumber={menuContact?.phoneNumber}
+        hasConversation
+        onClose={() => setMenuContact(null)}
+        onOpenConversation={() => {
+          navigate(`/inbox?contact=${menuContact._id}`);
+          setMenuContact(null);
+        }}
+        onSendNew={() => openNewChatFor(menuContact)}
+      />
+
+      <NewChatModal
+        open={showNewChat}
+        onClose={() => setShowNewChat(false)}
+        initialPhone={newChatPrefill?.phone || ''}
+        initialName={newChatPrefill?.name || ''}
+        onCreated={(conversation) => {
+          setShowNewChat(false);
+          navigate(`/inbox?contact=${conversation.contact._id}`);
+        }}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import ModeSwitcher from '../components/ModeSwitcher';
 import { EmptyState } from '../components/ui';
 import { MessagesSquare, ChevronLeft, Info } from 'lucide-react';
 import { format, isSameDay } from 'date-fns';
+import NewChatModal from '../components/NewChatModal';
 
 export default function Inbox() {
   const { socket } = useSocket();
@@ -26,6 +27,7 @@ export default function Inbox() {
   const [aiSuggestion, setAiSuggestion] = useState(null);
   const [sending, setSending] = useState(false);
   const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat' | 'contact' — mobile only
+  const [showNewChat, setShowNewChat] = useState(false);
 
   const scrollRef = useRef(null);
 
@@ -162,6 +164,15 @@ export default function Inbox() {
     }
   };
 
+  const handleChatCreated = (conversation) => {
+    setConversations((prev) => {
+      const exists = prev.some((c) => c._id === conversation._id);
+      return exists ? prev.map((c) => (c._id === conversation._id ? conversation : c)) : [conversation, ...prev];
+    });
+    setShowNewChat(false);
+    openConversation(conversation);
+  };
+
   const lastInboundText = [...messages].reverse().find((m) => m.direction === 'inbound' && m.type === 'text')?.text;
 
   const requestSuggestion = async () => {
@@ -186,6 +197,7 @@ export default function Inbox() {
           search={search}
           onSearchChange={setSearch}
           loading={listLoading}
+          onNewChat={() => setShowNewChat(true)}
         />
       </div>
 
@@ -277,6 +289,8 @@ export default function Inbox() {
           onContactUpdated={(updated) => setActive((prev) => ({ ...prev, contact: updated }))}
         />
       </div>
+
+      <NewChatModal open={showNewChat} onClose={() => setShowNewChat(false)} onCreated={handleChatCreated} />
     </div>
   );
 }

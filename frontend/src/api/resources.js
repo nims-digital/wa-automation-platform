@@ -11,6 +11,8 @@ export const authApi = {
 
 export const conversationsApi = {
   list: (params) => api.get('/conversations', { params }).then((r) => r.data),
+  startChat: (formData) =>
+    api.post('/conversations/start', formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
   detail: (id) => api.get(`/conversations/${id}`).then((r) => r.data),
   messages: (id, params) => api.get(`/conversations/${id}/messages`, { params }).then((r) => r.data),
   update: (id, payload) => api.patch(`/conversations/${id}`, payload).then((r) => r.data),

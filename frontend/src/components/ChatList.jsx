@@ -1,5 +1,5 @@
 import { formatDistanceToNowStrict } from 'date-fns';
-import { Search } from 'lucide-react';
+import { Search, MessageSquarePlus } from 'lucide-react';
 import ModeSwitcher from './ModeSwitcher';
 import { Badge } from './ui';
 
@@ -13,18 +13,27 @@ const FILTERS = [
   { key: 'archived', label: 'Archived' },
 ];
 
-export default function ChatList({ items, activeId, onSelect, filter, onFilterChange, search, onSearchChange, loading }) {
+export default function ChatList({ items, activeId, onSelect, filter, onFilterChange, search, onSearchChange, loading, onNewChat }) {
   return (
     <div className="w-full md:w-80 shrink-0 border-r border-ink-100 flex flex-col h-full bg-white">
       <div className="p-3 border-b border-ink-100 space-y-2.5">
-        <div className="relative">
-          <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-600" />
-          <input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search name, phone, message…"
-            className="input pl-8 py-2 text-sm"
-          />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-600" />
+            <input
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search name, phone, message…"
+              className="input pl-8 py-2 text-sm"
+            />
+          </div>
+          <button
+            onClick={onNewChat}
+            className="shrink-0 w-9 h-9 rounded-lg bg-ink-900 text-white flex items-center justify-center hover:bg-ink-800"
+            title="Start a new chat"
+          >
+            <MessageSquarePlus size={17} />
+          </button>
         </div>
         <div className="flex flex-wrap gap-1">
           {FILTERS.map((f) => (

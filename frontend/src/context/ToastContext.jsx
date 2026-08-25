@@ -36,9 +36,9 @@ export function ToastProvider({ children }) {
             key={t.id}
             className={`flex items-start gap-2.5 rounded-lg border px-4 py-3 shadow-lg text-sm animate-in fade-in slide-in-from-bottom-2 ${
               t.type === 'success'
-                ? 'bg-sage-50 border-sage-200 text-sage-700'
+                ? 'bg-sage-50 border-sage-200 text-sage-700 dark:bg-sage-900/40 dark:border-sage-700 dark:text-sage-300'
                 : t.type === 'error'
-                ? 'bg-danger-100 border-danger-500/30 text-danger-500'
+                ? 'bg-danger-100 border-danger-500/30 text-danger-500 dark:bg-danger-500/10 dark:border-danger-500/40 dark:text-red-300'
                 : 'bg-ink-900 border-ink-800 text-ink-50'
             }`}
           >

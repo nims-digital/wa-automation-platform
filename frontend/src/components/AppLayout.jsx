@@ -27,9 +27,10 @@ export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen w-screen flex bg-paper overflow-hidden relative">
+    <div className="h-screen w-screen flex bg-paper dark:bg-ink-950 overflow-hidden relative">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
+      {/* Backdrop for mobile drawer */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 bg-ink-950/40 z-30 md:hidden"

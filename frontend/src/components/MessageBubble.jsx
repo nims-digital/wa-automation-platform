@@ -28,12 +28,12 @@ export default function MessageBubble({ message }) {
               ? isAI
                 ? 'bg-sage-600 text-white rounded-br-sm'
                 : 'bg-ink-900 text-white rounded-br-sm'
-              : 'bg-white border border-ink-100 text-ink-900 rounded-bl-sm'
+              : 'bg-white dark:bg-ink-900 border border-ink-100 dark:border-ink-800 text-ink-900 dark:text-ink-50 rounded-bl-sm'
           }`}
         >
           <MessageContent message={message} />
         </div>
-        <div className={`flex items-center gap-1 mt-1 text-[10px] text-ink-600 ${isOutbound ? 'flex-row-reverse' : ''}`}>
+        <div className={`flex items-center gap-1 mt-1 text-[10px] text-ink-600 dark:text-ink-100/60 ${isOutbound ? 'flex-row-reverse' : ''}`}>
           <span>{format(new Date(message.createdAt), 'h:mm a')}</span>
           {isOutbound && <StatusIcon status={message.status} />}
         </div>
@@ -77,6 +77,6 @@ function MessageContent({ message }) {
     case 'interactive':
       return <span>{message.text || 'Interactive message'}</span>;
     default:
-      return <span className="italic text-ink-600">Unsupported message type: {message.type}</span>;
+      return <span className="italic text-ink-600 dark:text-ink-100/60">Unsupported message type: {message.type}</span>;
   }
 }

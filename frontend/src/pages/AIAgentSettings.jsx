@@ -34,22 +34,22 @@ export default function AIAgentSettings() {
     }
   };
 
-  if (!config) return <div className="p-6 text-sm text-ink-600">Loading…</div>;
+  if (!config) return <div className="p-6 text-sm text-ink-600 dark:text-ink-100/60">Loading…</div>;
 
   return (
     <div className="h-full overflow-y-auto p-6 max-w-3xl space-y-5">
       <Card className="p-5">
         <div className="flex items-center justify-between mb-1">
-          <div className="font-display text-lg text-ink-900">Enable AI Agent</div>
+          <div className="font-display text-lg text-ink-900 dark:text-ink-50">Enable AI Agent</div>
           <Toggle checked={config.enabled} onChange={(v) => setConfig({ ...config, enabled: v })} />
         </div>
-        <p className="text-xs text-ink-600">
+        <p className="text-xs text-ink-600 dark:text-ink-100/60">
           When enabled, incoming messages on conversations in AI mode are answered automatically. Human-mode conversations are never touched.
         </p>
       </Card>
 
       <Card className="p-5 space-y-4">
-        <div className="font-display text-base text-ink-900">Provider & model</div>
+        <div className="font-display text-base text-ink-900 dark:text-ink-50">Provider & model</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Provider">
             <select {...field('provider')} className="input">
@@ -79,7 +79,7 @@ export default function AIAgentSettings() {
       </Card>
 
       <Card className="p-5 space-y-4">
-        <div className="font-display text-base text-ink-900">Prompting</div>
+        <div className="font-display text-base text-ink-900 dark:text-ink-50">Prompting</div>
         <Field label="System prompt">
           <textarea {...field('systemPrompt')} rows={4} className="input" />
         </Field>
@@ -95,7 +95,7 @@ export default function AIAgentSettings() {
       </Card>
 
       <Card className="p-5 space-y-3">
-        <div className="font-display text-base text-ink-900">Hand off to a human when…</div>
+        <div className="font-display text-base text-ink-900 dark:text-ink-50">Hand off to a human when…</div>
         {Object.entries({
           onHumanRequest: 'Customer explicitly requests a human',
           onComplaint: 'Customer makes a complaint',
@@ -103,7 +103,7 @@ export default function AIAgentSettings() {
           onAdmissionCounselorRequest: 'Customer requests an admission counselor',
           onUncertainty: 'AI is uncertain of the answer',
         }).map(([key, label]) => (
-          <label key={key} className="flex items-center gap-2.5 text-sm text-ink-900">
+          <label key={key} className="flex items-center gap-2.5 text-sm text-ink-900 dark:text-ink-50">
             <input
               type="checkbox"
               checked={config.handoffTriggers?.[key] ?? true}
@@ -129,7 +129,7 @@ function Field({ label, hint, children }) {
     <label className="block">
       <span className="block text-xs font-medium text-ink-700 mb-1.5">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-ink-600 mt-1">{hint}</span>}
+      {hint && <span className="block text-[11px] text-ink-600 dark:text-ink-100/60 mt-1">{hint}</span>}
     </label>
   );
 }
@@ -142,7 +142,7 @@ function Toggle({ checked, onChange }) {
       style={{ height: 22, width: 40 }}
     >
       <span
-        className="absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white shadow transition-transform"
+        className="absolute top-0.5 w-4.5 h-4.5 rounded-full bg-white dark:bg-ink-900 shadow transition-transform"
         style={{ height: 18, width: 18, transform: `translateX(${checked ? 20 : 3}px)` }}
       />
     </button>

@@ -1,6 +1,51 @@
 const FormData = require('form-data');
 const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 const { getClient } = require('./client');
+
+const MEDIA_DIR = path.join(__dirname, '..', '..', '..', 'uploads', 'media');
+fs.mkdirSync(MEDIA_DIR, { recursive: true });
+
+const EXT_BY_MIME = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'video/mp4': '.mp4',
+  'video/3gpp': '.3gp',
+  'audio/aac': '.aac',
+  'audio/mp4': '.m4a',
+  'audio/mpeg': '.mp3',
+  'audio/amr': '.amr',
+  'audio/ogg': '.ogg',
+  'application/pdf': '.pdf',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.ms-excel': '.xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.ms-powerpoint': '.ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',
+  'text/plain': '.txt',
+};
+
+// Downloads a Meta media object (by its media ID, from an inbound webhook payload)
+// and stores it permanently on disk, since Meta's own media URLs expire quickly.
+// Returns a relative path servable via the app's static /media route.
+async function downloadAndStoreMedia(metaMediaId) {
+  const details = await getMediaUrl(metaMediaId); // { url, mime_type, sha256, file_size, id }
+  const buffer = await downloadMediaBuffer(details.url);
+
+  const ext = EXT_BY_MIME[details.mime_type] || '';
+  const filename = `${crypto.randomUUID()}${ext}`;
+  fs.writeFileSync(path.join(MEDIA_DIR, filename), buffer);
+
+  return {
+    url: `/media/${filename}`,
+    mimeType: details.mime_type,
+    sha256: details.sha256,
+    sizeBytes: details.file_size,
+  };
+}
 
 const ALLOWED_MIME = {
   image: ['image/jpeg', 'image/png', 'image/webp'],
@@ -73,4 +118,14 @@ async function downloadMediaBuffer(url) {
   return Buffer.from(data);
 }
 
-module.exports = { validateMedia, uploadMedia, getMediaUrl, downloadMediaBuffer, ALLOWED_MIME, MAX_SIZE_BYTES };
+// Persists a locally-uploaded file (e.g. an agent's outbound attachment, already
+// on disk via multer) into permanent media storage, mirroring downloadAndStoreMedia.
+function storeLocalFile(tempFilePath, mimeType) {
+  const ext = EXT_BY_MIME[mimeType] || path.extname(tempFilePath) || '';
+  const filename = `${crypto.randomUUID()}${ext}`;
+  const destPath = path.join(MEDIA_DIR, filename);
+  fs.copyFileSync(tempFilePath, destPath);
+  return `/media/${filename}`;
+}
+
+module.exports = { validateMedia, uploadMedia, getMediaUrl, downloadMediaBuffer, downloadAndStoreMedia, storeLocalFile, ALLOWED_MIME, MAX_SIZE_BYTES };

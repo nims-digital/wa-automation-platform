@@ -13,7 +13,7 @@ router.post('/:id/read', conv.markRead);
 
 router.post('/:id/messages', msg.sendText);
 router.post('/:id/messages/media', upload.single('file'), msg.sendMedia);
-router.post('/:id/messages/interactive/buttons', msg.sendInteractiveButtons);
+router.post('/:id/messages/interactive/buttons', upload.single('headerImage'), msg.sendInteractiveButtons);
 router.post('/:id/messages/template', msg.sendTemplate);
 router.post('/:id/ai-suggestion', msg.aiSuggestion);
 

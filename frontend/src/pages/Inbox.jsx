@@ -146,9 +146,11 @@ export default function Inbox() {
     }
   };
 
-  const handleSendButtons = async (bodyText, buttons) => {
+  const handleSendButtons = async (bodyText, buttons, imageFile) => {
     try {
-      await conversationsApi.sendInteractiveButtons(active._id, bodyText, buttons);
+      const { message } = await conversationsApi.sendInteractiveButtons(active._id, bodyText, buttons, imageFile);
+      setMessages((prev) => [...prev, message]);
+      setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight }), 30);
       toast.success('Interactive buttons sent.');
     } catch (e) {
       toast.error(e.message);

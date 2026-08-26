@@ -1,6 +1,7 @@
 const express = require('express');
 require('express-async-errors'); // patches Express so rejected promises in async route handlers reach errorHandler
 const cors = require('cors');
+const path = require('path');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
@@ -53,6 +54,18 @@ function createApp() {
   app.use(express.urlencoded({ extended: true }));
 
   app.get('/health', (req, res) => res.json({ status: 'ok', app: process.env.APP_NAME || 'NSK' }));
+
+  // Media served here is content the account already has access to via the app
+  // (message attachments); relax COEP/CORP just for this path so a cross-origin
+  // frontend (e.g. Vercel) can actually render the images/files inline.
+  app.use(
+    '/media',
+    (req, res, next) => {
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      next();
+    },
+    express.static(path.join(__dirname, '..', 'uploads', 'media'))
+  );
 
   app.use('/api', apiRoutes);
 

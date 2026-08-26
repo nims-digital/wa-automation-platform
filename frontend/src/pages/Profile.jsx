@@ -40,8 +40,8 @@ export default function Profile() {
             {user?.name?.slice(0, 1).toUpperCase()}
           </div>
           <div>
-            <div className="font-display text-lg text-ink-900">{user?.name}</div>
-            <div className="text-xs text-ink-600 capitalize">{user?.role} · {user?.email}</div>
+            <div className="font-display text-lg text-ink-900 dark:text-ink-50">{user?.name}</div>
+            <div className="text-xs text-ink-600 dark:text-ink-100/60 capitalize">{user?.role} · {user?.email}</div>
           </div>
         </div>
 
@@ -50,7 +50,7 @@ export default function Profile() {
           <input value={name} onChange={(e) => setName(e.target.value)} className="input" />
         </label>
 
-        <div className="border-t border-ink-100 pt-4 space-y-3">
+        <div className="border-t border-ink-100 dark:border-ink-800 pt-4 space-y-3">
           <label className="block">
             <span className="block text-xs font-medium text-ink-700 mb-1.5">Current password</span>
             <input

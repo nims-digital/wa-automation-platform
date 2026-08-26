@@ -59,7 +59,7 @@ async function sendLocation(waId, { latitude, longitude, name, address }) {
 }
 
 // buttons: [{ id: 'admissions', title: 'Admissions' }, ...] (max 3, per Meta limits)
-async function sendInteractiveButtons(waId, bodyText, buttons) {
+async function sendInteractiveButtons(waId, bodyText, buttons, headerImageMediaId) {
   if (!buttons?.length || buttons.length > 3) {
     const e = new Error('Interactive reply buttons require 1-3 buttons (Meta API limit).');
     e.statusCode = 400;
@@ -67,17 +67,21 @@ async function sendInteractiveButtons(waId, bodyText, buttons) {
   }
   const { instance, phoneNumberId } = await getClient();
   try {
+    const interactive = {
+      type: 'button',
+      body: { text: bodyText },
+      action: {
+        buttons: buttons.map((b) => ({ type: 'reply', reply: { id: b.id, title: b.title } })),
+      },
+    };
+    if (headerImageMediaId) {
+      interactive.header = { type: 'image', image: { id: headerImageMediaId } };
+    }
     const { data } = await instance.post(`/${phoneNumberId}/messages`, {
       messaging_product: 'whatsapp',
       to: waId,
       type: 'interactive',
-      interactive: {
-        type: 'button',
-        body: { text: bodyText },
-        action: {
-          buttons: buttons.map((b) => ({ type: 'reply', reply: { id: b.id, title: b.title } })),
-        },
-      },
+      interactive,
     });
     return data;
   } catch (err) {

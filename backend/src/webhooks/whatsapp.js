@@ -7,6 +7,7 @@ const { recordInboundMessage, applyStatusUpdate } = require('../services/message
 const { getOrCreateContact, getOrCreateConversation } = require('../services/conversationService');
 const aiService = require('../services/ai');
 const metaMessages = require('../services/meta/messages');
+const metaMedia = require('../services/meta/media');
 const { getIO } = require('../services/realtime');
 const { logAction } = require('../utils/audit');
 
@@ -115,6 +116,16 @@ async function handleIncomingMessages(value) {
     const contact = await getOrCreateContact(waMsg.from, profileMap[waMsg.from]?.name);
     const conversation = await getOrCreateConversation(contact, 'AI');
     const payload = extractMessagePayload(waMsg);
+
+    if (payload.media?.metaMediaId) {
+      try {
+        const stored = await metaMedia.downloadAndStoreMedia(payload.media.metaMediaId);
+        payload.media.url = stored.url;
+        payload.media.sizeBytes = stored.sizeBytes;
+      } catch (err) {
+        console.error('[Webhook] Failed to download inbound media:', err.message);
+      }
+    }
 
     const message = await recordInboundMessage({
       contact,

@@ -52,15 +52,15 @@ export default function WhatsAppSettings() {
     }
   };
 
-  if (!config) return <div className="text-sm text-ink-600">Loading…</div>;
+  if (!config) return <div className="text-sm text-ink-600 dark:text-ink-100/60">Loading…</div>;
 
   return (
     <div className="space-y-5">
       <Card className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="font-display text-base text-ink-900">Webhook verification</div>
-          <p className="text-xs text-ink-600 mt-0.5">
-            Point your Meta app's webhook at <code className="bg-ink-50 px-1 rounded">/webhook</code> using the Verify Token below.
+          <div className="font-display text-base text-ink-900 dark:text-ink-50">Webhook verification</div>
+          <p className="text-xs text-ink-600 dark:text-ink-100/60 mt-0.5">
+            Point your Meta app's webhook at <code className="bg-ink-50 dark:bg-ink-800/60 px-1 rounded">/webhook</code> using the Verify Token below.
           </p>
         </div>
         {config.webhookVerified ? (
@@ -71,7 +71,7 @@ export default function WhatsAppSettings() {
       </Card>
 
       <Card className="p-5 space-y-4">
-        <div className="font-display text-base text-ink-900">Credentials</div>
+        <div className="font-display text-base text-ink-900 dark:text-ink-50">Credentials</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Access Token" hint={`Currently: ${config.accessTokenMasked || 'not set'}`}>
             <input
@@ -128,7 +128,7 @@ export default function WhatsAppSettings() {
           <button
             onClick={test}
             disabled={testing}
-            className="text-sm border border-ink-100 px-4 py-2 rounded-lg hover:bg-ink-50"
+            className="text-sm border border-ink-100 dark:border-ink-800 px-4 py-2 rounded-lg hover:bg-ink-50 dark:hover:bg-ink-800/60"
           >
             {testing ? 'Testing…' : 'Test connection'}
           </button>
@@ -143,7 +143,7 @@ function Field({ label, hint, children }) {
     <label className="block">
       <span className="block text-xs font-medium text-ink-700 mb-1.5">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-ink-600 mt-1">{hint}</span>}
+      {hint && <span className="block text-[11px] text-ink-600 dark:text-ink-100/60 mt-1">{hint}</span>}
     </label>
   );
 }

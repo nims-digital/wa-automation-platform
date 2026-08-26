@@ -52,6 +52,22 @@ async function callProvider(config, messages) {
     return data.choices?.[0]?.message?.content?.trim() || '';
   }
 
+  if (config.provider === 'groq') {
+    // Groq's Chat Completions API is OpenAI-compatible, just a different host and model set
+    // (fast Llama/Mixtral/Gemma inference). https://console.groq.com/docs/quickstart
+    const { data } = await axios.post(
+      'https://api.groq.com/openai/v1/chat/completions',
+      {
+        model: config.model,
+        temperature: config.temperature,
+        max_tokens: config.maxResponseLength || 500,
+        messages: [{ role: 'system', content: buildSystemPrompt(config) }, ...messages.map(mapToOpenAi)],
+      },
+      { headers: { Authorization: `Bearer ${apiKey}` }, timeout: 30000 }
+    );
+    return data.choices?.[0]?.message?.content?.trim() || '';
+  }
+
   const e = new Error(`Unsupported AI provider: ${config.provider}`);
   e.statusCode = 400;
   throw e;

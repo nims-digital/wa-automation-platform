@@ -41,18 +41,18 @@ export default function Dashboard() {
           <Card key={key} className="p-5">
             <div className="flex items-start justify-between">
               <div>
-                <div className="text-xs font-medium text-ink-600">{label}</div>
+                <div className="text-xs font-medium text-ink-600 dark:text-ink-100/60">{label}</div>
                 {!data ? (
                   <Skeleton className="h-8 w-16 mt-2" />
                 ) : (
-                  <div className="font-display text-3xl text-ink-900 mt-1">
+                  <div className="font-display text-3xl text-ink-900 dark:text-ink-50 mt-1">
                     {format ? format(data[key]) : `${data[key] ?? 0}${suffix || ''}`}
                   </div>
                 )}
               </div>
               <div
                 className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                  tone === 'sage' ? 'bg-sage-50 text-sage-600' : tone === 'brass' ? 'bg-brass-50 text-brass-600' : 'bg-ink-50 text-ink-600'
+                  tone === 'sage' ? 'bg-sage-50 text-sage-600' : tone === 'brass' ? 'bg-brass-50 text-brass-600' : 'bg-ink-50 dark:bg-ink-800/60 text-ink-600 dark:text-ink-100/60'
                 }`}
               >
                 <Icon size={17} />
@@ -64,9 +64,9 @@ export default function Dashboard() {
 
       {error && <p className="text-sm text-danger-500 mt-4">{error}</p>}
 
-      <div className="mt-6 text-xs text-ink-600">
+      <div className="mt-6 text-xs text-ink-600 dark:text-ink-100/60">
         All figures are calculated from real stored data. Head to{' '}
-        <span className="text-ink-900 font-medium">Analytics</span> for message volume charts and breakdowns.
+        <span className="text-ink-900 dark:text-ink-50 font-medium">Analytics</span> for message volume charts and breakdowns.
       </div>
     </div>
   );

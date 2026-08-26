@@ -37,9 +37,9 @@ export default function Setup() {
           <div className="text-brass-400 text-xs tracking-wide mt-1">knowledge • Discipline • Success</div>
         </div>
 
-        <div className="bg-white rounded-2xl p-8 shadow-xl">
-          <h1 className="font-display text-xl text-ink-900 mb-1">Create the administrator account</h1>
-          <p className="text-sm text-ink-600 mb-6">
+        <div className="bg-white dark:bg-ink-800 rounded-2xl p-8 shadow-xl">
+          <h1 className="font-display text-xl text-ink-900 dark:text-ink-50 mb-1">Create the administrator account</h1>
+          <p className="text-sm text-ink-600 dark:text-ink-100/60 mb-6">
             This is a one-time setup. After this account is created, public registration is disabled.
           </p>
 

@@ -14,4 +14,7 @@ router.use('/templates', requireAuth, require('./templates'));
 router.use('/audit-logs', requireAuth, require('./auditLogs'));
 router.use('/system', requireAuth, require('./system'));
 
+const misc = require('../controllers/miscController');
+router.get('/link-preview', requireAuth, misc.linkPreview);
+
 module.exports = router;

@@ -21,8 +21,15 @@ export const conversationsApi = {
   sendMedia: (id, formData) =>
     api.post(`/conversations/${id}/messages/media`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data),
   sendTemplate: (id, payload) => api.post(`/conversations/${id}/messages/template`, payload).then((r) => r.data),
-  sendInteractiveButtons: (id, bodyText, buttons) =>
-    api.post(`/conversations/${id}/messages/interactive/buttons`, { bodyText, buttons }).then((r) => r.data),
+  sendInteractiveButtons: (id, bodyText, buttons, imageFile) => {
+    const formData = new FormData();
+    formData.append('bodyText', bodyText);
+    formData.append('buttons', JSON.stringify(buttons));
+    if (imageFile) formData.append('headerImage', imageFile);
+    return api
+      .post(`/conversations/${id}/messages/interactive/buttons`, formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+      .then((r) => r.data);
+  },
   aiSuggestion: (id, lastCustomerMessage) =>
     api.post(`/conversations/${id}/ai-suggestion`, { lastCustomerMessage }).then((r) => r.data),
 };
@@ -62,6 +69,10 @@ export const templatesApi = {
 
 export const auditLogsApi = {
   list: (params) => api.get('/audit-logs', { params }).then((r) => r.data),
+};
+
+export const linkPreviewApi = {
+  get: (url) => api.get('/link-preview', { params: { url } }).then((r) => r.data),
 };
 
 export const systemApi = {

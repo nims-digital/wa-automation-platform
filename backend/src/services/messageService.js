@@ -24,7 +24,7 @@ async function touchConversation(conversationId, { direction, text, type, increm
 
 // Sends an outbound message. Retries on transient failure with backoff; permanent
 // errors (validation, auth) are not retried.
-async function sendOutboundMessage({ conversationId, waId, type, text, mediaId, caption, senderUser, origin = 'human', retries = 2 }) {
+async function sendOutboundMessage({ conversationId, waId, type, text, mediaId, mediaUrl, mimeType, filename, caption, senderUser, origin = 'human', retries = 2 }) {
   const message = await Message.create({
     conversationId,
     direction: 'outbound',
@@ -33,7 +33,7 @@ async function sendOutboundMessage({ conversationId, waId, type, text, mediaId, 
     recipient: waId,
     type,
     text,
-    media: mediaId ? { metaMediaId: mediaId, caption } : undefined,
+    media: mediaId ? { metaMediaId: mediaId, url: mediaUrl, mimeType, filename, caption } : undefined,
     origin,
     status: 'sending',
   });
@@ -161,4 +161,47 @@ async function sendOutboundTemplate({
   }
 }
 
-module.exports = { sendOutboundMessage, sendOutboundTemplate, recordInboundMessage, applyStatusUpdate, touchConversation };
+// Sends an interactive reply-buttons message (optionally with an image header)
+// and records it in chat history — previously these sends weren't logged at all.
+async function sendOutboundInteractive({ conversationId, waId, bodyText, buttons, headerImageRef, senderUser }) {
+  const message = await Message.create({
+    conversationId,
+    direction: 'outbound',
+    sender: 'agent',
+    senderUser: senderUser || null,
+    recipient: waId,
+    type: 'interactive',
+    text: bodyText,
+    media: headerImageRef ? { metaMediaId: headerImageRef.metaMediaId, url: headerImageRef.url } : undefined,
+    interactive: { body: bodyText, buttons },
+    origin: 'human',
+    status: 'sending',
+  });
+  getIO()?.emit('message:created', message);
+
+  try {
+    const result = await metaMessages.sendInteractiveButtons(waId, bodyText, buttons, headerImageRef?.metaMediaId);
+    message.waMessageId = result.messages?.[0]?.id;
+    message.status = 'sent';
+    await message.save();
+    getIO()?.emit('message:updated', message);
+    await touchConversation(conversationId, { direction: 'outbound', text: bodyText, type: 'interactive', incrementUnread: false });
+    return message;
+  } catch (err) {
+    message.status = 'failed';
+    message.errorDetail = err.message;
+    await message.save();
+    getIO()?.emit('message:updated', message);
+    getIO()?.emit('message:failed', { conversationId, messageId: message._id, error: message.errorDetail });
+    throw err;
+  }
+}
+
+module.exports = {
+  sendOutboundMessage,
+  sendOutboundTemplate,
+  sendOutboundInteractive,
+  recordInboundMessage,
+  applyStatusUpdate,
+  touchConversation,
+};

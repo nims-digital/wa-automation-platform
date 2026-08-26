@@ -9,7 +9,7 @@ const TABS = [
 export default function SettingsLayout() {
   return (
     <div className="h-full overflow-y-auto p-6 max-w-3xl">
-      <div className="flex gap-1 border-b border-ink-100 mb-5">
+      <div className="flex gap-1 border-b border-ink-100 dark:border-ink-800 mb-5">
         {TABS.map((t) => (
           <NavLink
             key={t.to}
@@ -17,7 +17,7 @@ export default function SettingsLayout() {
             end={t.end}
             className={({ isActive }) =>
               `px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
-                isActive ? 'border-brass-600 text-ink-900' : 'border-transparent text-ink-600 hover:text-ink-900'
+                isActive ? 'border-brass-600 text-ink-900 dark:text-ink-50' : 'border-transparent text-ink-600 dark:text-ink-100/60 hover:text-ink-900 dark:hover:text-ink-50'
               }`
             }
           >

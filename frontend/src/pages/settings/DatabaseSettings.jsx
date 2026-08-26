@@ -26,14 +26,14 @@ export default function DatabaseSettings() {
     }
   };
 
-  if (!status) return <div className="text-sm text-ink-600">Loading…</div>;
+  if (!status) return <div className="text-sm text-ink-600 dark:text-ink-100/60">Loading…</div>;
 
   return (
     <div className="space-y-5">
-      <Card className="p-5 flex items-center justify-between">
+      <Card className="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="font-display text-base text-ink-900">Connection status</div>
-          <p className="text-xs text-ink-600 mt-0.5">
+          <div className="font-display text-base text-ink-900 dark:text-ink-50">Connection status</div>
+          <p className="text-xs text-ink-600 dark:text-ink-100/60 mt-0.5">
             {status.name ? `Database: ${status.name}` : 'No database name available'} {status.host ? `· Host: ${status.host}` : ''}
           </p>
         </div>
@@ -42,7 +42,7 @@ export default function DatabaseSettings() {
 
       {status.stats && !status.stats.error && (
         <Card className="p-5">
-          <div className="font-display text-base text-ink-900 mb-3">Collection statistics</div>
+          <div className="font-display text-base text-ink-900 dark:text-ink-50 mb-3">Collection statistics</div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
             <Stat label="Collections" value={status.stats.collections} />
             <Stat label="Documents" value={status.stats.objects} />
@@ -68,8 +68,8 @@ export default function DatabaseSettings() {
 function Stat({ label, value }) {
   return (
     <div>
-      <div className="font-display text-2xl text-ink-900">{value}</div>
-      <div className="text-[11px] text-ink-600">{label}</div>
+      <div className="font-display text-2xl text-ink-900 dark:text-ink-50">{value}</div>
+      <div className="text-[11px] text-ink-600 dark:text-ink-100/60">{label}</div>
     </div>
   );
 }

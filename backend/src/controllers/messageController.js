@@ -1,7 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const { Conversation } = require('../models');
-const { sendOutboundMessage } = require('../services/messageService');
+const { sendOutboundMessage, sendOutboundInteractive } = require('../services/messageService');
 const metaMedia = require('../services/meta/media');
 const metaMessages = require('../services/meta/messages');
 const aiService = require('../services/ai');
@@ -36,12 +36,16 @@ async function sendMedia(req, res) {
   try {
     metaMedia.validateMedia(type, req.file.mimetype, req.file.size);
     const mediaId = await metaMedia.uploadMedia(req.file.path, req.file.mimetype);
+    const mediaUrl = metaMedia.storeLocalFile(req.file.path, req.file.mimetype);
 
     const message = await sendOutboundMessage({
       conversationId: conversation._id,
       waId: conversation.contact.waId,
       type,
       mediaId,
+      mediaUrl,
+      mimeType: req.file.mimetype,
+      filename: req.file.originalname,
       caption,
       senderUser: req.user._id,
       origin: 'human',
@@ -54,13 +58,46 @@ async function sendMedia(req, res) {
   }
 }
 
-// POST /api/conversations/:id/messages/interactive/buttons { bodyText, buttons }
+// POST /api/conversations/:id/messages/interactive/buttons
+// multipart/form-data: bodyText, buttons (JSON string array), headerImage? (file)
 async function sendInteractiveButtons(req, res) {
   const conversation = await Conversation.findById(req.params.id).populate('contact');
   if (!conversation) return res.status(404).json({ error: 'Conversation not found.' });
-  const { bodyText, buttons } = req.body;
-  const result = await metaMessages.sendInteractiveButtons(conversation.contact.waId, bodyText, buttons);
-  res.status(201).json({ result });
+
+  const { bodyText } = req.body;
+  let buttons = [];
+  try {
+    buttons = JSON.parse(req.body.buttons || '[]');
+  } catch {
+    return res.status(400).json({ error: 'buttons must be a valid JSON array.' });
+  }
+  if (!bodyText?.trim() || !buttons.length) {
+    return res.status(400).json({ error: 'Body text and at least one button are required.' });
+  }
+
+  let headerImageRef = null;
+  try {
+    if (req.file) {
+      metaMedia.validateMedia('image', req.file.mimetype, req.file.size);
+      const mediaId = await metaMedia.uploadMedia(req.file.path, req.file.mimetype);
+      const url = metaMedia.storeLocalFile(req.file.path, req.file.mimetype);
+      headerImageRef = { metaMediaId: mediaId, url };
+    }
+
+    const message = await sendOutboundInteractive({
+      conversationId: conversation._id,
+      waId: conversation.contact.waId,
+      bodyText,
+      buttons,
+      headerImageRef,
+      senderUser: req.user._id,
+    });
+
+    await logAction({ actor: req.user, action: 'message.send.interactive', targetType: 'Conversation', targetId: conversation._id, ip: req.ip });
+    res.status(201).json({ message });
+  } finally {
+    if (req.file) fs.unlink(req.file.path, () => {});
+  }
 }
 
 // POST /api/conversations/:id/messages/template { templateName, languageCode, components }

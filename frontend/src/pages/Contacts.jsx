@@ -51,7 +51,7 @@ export default function Contacts() {
     <div className="h-full overflow-y-auto p-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div className="relative w-full sm:w-80">
-          <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-600" />
+          <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-600 dark:text-ink-100/60" />
           <input
             value={search}
             onChange={(e) => {
@@ -63,7 +63,7 @@ export default function Contacts() {
           />
         </div>
         <div className="flex items-center gap-3">
-          <div className="text-xs text-ink-600">{total} contact{total === 1 ? '' : 's'}</div>
+          <div className="text-xs text-ink-600 dark:text-ink-100/60">{total} contact{total === 1 ? '' : 's'}</div>
           <button onClick={openBlankNewChat} className="btn-primary flex items-center gap-1.5 shrink-0">
             <MessageSquarePlus size={15} /> New chat
           </button>
@@ -72,14 +72,14 @@ export default function Contacts() {
 
       <Card>
         {loading ? (
-          <div className="p-6 text-sm text-ink-600">Loading contacts…</div>
+          <div className="p-6 text-sm text-ink-600 dark:text-ink-100/60">Loading contacts…</div>
         ) : items.length === 0 ? (
           <EmptyState icon={Users2} title="No contacts yet" description="Contacts appear automatically as customers message you on WhatsApp, or start one yourself with New chat." />
         ) : (
           <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[640px]">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-ink-600 border-b border-ink-100">
+              <tr className="text-left text-[11px] uppercase tracking-wide text-ink-600 dark:text-ink-100/60 border-b border-ink-100 dark:border-ink-800">
                 <th className="px-4 py-3 font-medium">Contact</th>
                 <th className="px-4 py-3 font-medium">Phone</th>
                 <th className="px-4 py-3 font-medium">Tags</th>
@@ -89,13 +89,13 @@ export default function Contacts() {
             </thead>
             <tbody>
               {items.map((c) => (
-                <tr key={c._id} className="border-b border-ink-50 hover:bg-ink-50">
+                <tr key={c._id} className="border-b border-ink-50 hover:bg-ink-50 dark:hover:bg-ink-800/60">
                   <td className="px-4 py-3 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
                     <div className="flex items-center gap-2.5">
                       <div className="w-7 h-7 rounded-full bg-ink-900 text-white flex items-center justify-center text-xs font-medium">
                         {(c.displayName || c.phoneNumber || '?').slice(0, 1).toUpperCase()}
                       </div>
-                      <span className="font-medium text-ink-900">{c.displayName || 'Unnamed'}</span>
+                      <span className="font-medium text-ink-900 dark:text-ink-50">{c.displayName || 'Unnamed'}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3">
@@ -104,7 +104,7 @@ export default function Contacts() {
                         e.stopPropagation();
                         setMenuContact(c);
                       }}
-                      className="text-ink-600 hover:text-brass-600 hover:underline"
+                      className="text-ink-600 dark:text-ink-100/60 hover:text-brass-600 hover:underline"
                     >
                       {c.phoneNumber}
                     </button>
@@ -116,10 +116,10 @@ export default function Contacts() {
                       ))}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-ink-600 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
+                  <td className="px-4 py-3 text-ink-600 dark:text-ink-100/60 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
                     {c.totalMessages}
                   </td>
-                  <td className="px-4 py-3 text-ink-600 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
+                  <td className="px-4 py-3 text-ink-600 dark:text-ink-100/60 cursor-pointer" onClick={() => navigate(`/inbox?contact=${c._id}`)}>
                     {c.lastInteractionAt ? format(new Date(c.lastInteractionAt), 'MMM d, yyyy') : '—'}
                   </td>
                 </tr>
@@ -135,17 +135,17 @@ export default function Contacts() {
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="w-8 h-8 rounded-lg border border-ink-100 flex items-center justify-center disabled:opacity-40"
+            className="w-8 h-8 rounded-lg border border-ink-100 dark:border-ink-800 flex items-center justify-center disabled:opacity-40"
           >
             <ChevronLeft size={15} />
           </button>
-          <span className="text-xs text-ink-600">
+          <span className="text-xs text-ink-600 dark:text-ink-100/60">
             Page {page} of {totalPages}
           </span>
           <button
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="w-8 h-8 rounded-lg border border-ink-100 flex items-center justify-center disabled:opacity-40"
+            className="w-8 h-8 rounded-lg border border-ink-100 dark:border-ink-800 flex items-center justify-center disabled:opacity-40"
           >
             <ChevronRight size={15} />
           </button>

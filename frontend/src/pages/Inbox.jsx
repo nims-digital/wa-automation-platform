@@ -201,16 +201,16 @@ export default function Inbox() {
         />
       </div>
 
-      <div className={`${mobileView === 'chat' ? 'flex' : 'hidden'} md:flex flex-1 flex-col min-w-0 bg-paper-dim w-full`}>
+      <div className={`${mobileView === 'chat' ? 'flex' : 'hidden'} md:flex flex-1 flex-col min-w-0 bg-paper-dim dark:bg-ink-900 w-full`}>
         {!active ? (
           <EmptyState icon={MessagesSquare} title="Select a conversation" description="Choose a conversation from the list to view the chat history." />
         ) : (
           <>
-            <div className="h-14 shrink-0 border-b border-ink-100 bg-white flex items-center justify-between px-2 sm:px-4 gap-2">
+            <div className="h-14 shrink-0 border-b border-ink-100 dark:border-ink-800 bg-white dark:bg-ink-900 flex items-center justify-between px-2 sm:px-4 gap-2">
               <div className="flex items-center gap-1 min-w-0">
                 <button
                   onClick={() => setMobileView('list')}
-                  className="md:hidden shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50"
+                  className="md:hidden shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50 dark:hover:bg-ink-800/60"
                   aria-label="Back to conversations"
                 >
                   <ChevronLeft size={19} />
@@ -219,8 +219,8 @@ export default function Inbox() {
                   onClick={() => setMobileView('contact')}
                   className="min-w-0 text-left"
                 >
-                  <div className="text-sm font-medium text-ink-900 truncate">{active.contact?.displayName || active.contact?.phoneNumber}</div>
-                  <div className="text-[11px] text-ink-600 truncate">{active.contact?.phoneNumber}</div>
+                  <div className="text-sm font-medium text-ink-900 dark:text-ink-50 truncate">{active.contact?.displayName || active.contact?.phoneNumber}</div>
+                  <div className="text-[11px] text-ink-600 dark:text-ink-100/60 truncate">{active.contact?.phoneNumber}</div>
                 </button>
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -232,7 +232,7 @@ export default function Inbox() {
                 <ModeSwitcher mode={active.mode} onChange={handleModeChange} size="sm" />
                 <button
                   onClick={() => setMobileView('contact')}
-                  className="md:hidden shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50"
+                  className="md:hidden shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50 dark:hover:bg-ink-800/60"
                   aria-label="View contact info"
                 >
                   <Info size={18} />
@@ -241,14 +241,14 @@ export default function Inbox() {
             </div>
 
             <div ref={scrollRef} className="flex-1 overflow-y-auto py-4 space-y-3">
-              {msgLoading && <div className="text-center text-sm text-ink-600">Loading messages…</div>}
+              {msgLoading && <div className="text-center text-sm text-ink-600 dark:text-ink-100/60">Loading messages…</div>}
               {!msgLoading && messages.length === 0 && (
-                <div className="text-center text-sm text-ink-600">No messages in this conversation yet.</div>
+                <div className="text-center text-sm text-ink-600 dark:text-ink-100/60">No messages in this conversation yet.</div>
               )}
               {messages.map((m, i) => (
                 <div key={m._id}>
                   {(i === 0 || !isSameDay(new Date(messages[i - 1].createdAt), new Date(m.createdAt))) && (
-                    <div className="text-center text-[11px] text-ink-600 my-3">{format(new Date(m.createdAt), 'MMMM d, yyyy')}</div>
+                    <div className="text-center text-[11px] text-ink-600 dark:text-ink-100/60 my-3">{format(new Date(m.createdAt), 'MMMM d, yyyy')}</div>
                   )}
                   <MessageBubble message={m} />
                 </div>
@@ -274,15 +274,15 @@ export default function Inbox() {
       </div>
 
       <div className={`${mobileView === 'contact' ? 'flex' : 'hidden'} md:flex flex-col w-full md:w-auto`}>
-        <div className="md:hidden h-14 shrink-0 border-b border-ink-100 bg-white flex items-center px-2 gap-1">
+        <div className="md:hidden h-14 shrink-0 border-b border-ink-100 dark:border-ink-800 bg-white dark:bg-ink-900 flex items-center px-2 gap-1">
           <button
             onClick={() => setMobileView('chat')}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-700 hover:bg-ink-50 dark:hover:bg-ink-800/60"
             aria-label="Back to chat"
           >
             <ChevronLeft size={19} />
           </button>
-          <span className="text-sm font-medium text-ink-900">Contact info</span>
+          <span className="text-sm font-medium text-ink-900 dark:text-ink-50">Contact info</span>
         </div>
         <ContactPanel
           contact={active?.contact}

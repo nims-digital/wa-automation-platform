@@ -55,12 +55,32 @@ export default function AIAgentSettings() {
             <select {...field('provider')} className="input">
               <option value="anthropic">Anthropic</option>
               <option value="openai">OpenAI</option>
+              <option value="groq">Groq</option>
             </select>
           </Field>
           <Field label="Model">
-            <input {...field('model')} className="input" placeholder="claude-sonnet-4-6" />
+            <input
+              {...field('model')}
+              className="input"
+              placeholder={
+                config.provider === 'groq'
+                  ? 'llama-3.3-70b-versatile'
+                  : config.provider === 'openai'
+                  ? 'gpt-4o-mini'
+                  : 'claude-sonnet-4-6'
+              }
+            />
           </Field>
-          <Field label="API key" hint={config.apiKeySet ? 'A key is currently set — leave blank to keep it.' : 'No key set yet.'}>
+          <Field
+            label="API key"
+            hint={
+              config.apiKeySet
+                ? 'A key is currently set — leave blank to keep it.'
+                : config.provider === 'groq'
+                ? 'Get a free key at console.groq.com/keys'
+                : 'No key set yet.'
+            }
+          >
             <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} className="input" placeholder="sk-…" />
           </Field>
           <Field label="Temperature">

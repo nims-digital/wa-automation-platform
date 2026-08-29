@@ -68,6 +68,27 @@ async function callProvider(config, messages) {
     return data.choices?.[0]?.message?.content?.trim() || '';
   }
 
+  if (config.provider === 'gemini') {
+    // Google's Generative Language API has its own shape: 'contents' with role
+    // 'user'/'model' (not 'assistant'), a separate systemInstruction field, and
+    // the API key passed as a query param rather than an Authorization header.
+    const model = config.model || 'gemini-2.0-flash';
+    const { data } = await axios.post(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        systemInstruction: { parts: [{ text: buildSystemPrompt(config) }] },
+        contents: messages.map(mapToGemini),
+        generationConfig: {
+          temperature: config.temperature,
+          maxOutputTokens: config.maxResponseLength || 500,
+        },
+      },
+      { headers: { 'content-type': 'application/json' }, timeout: 30000 }
+    );
+    const parts = data.candidates?.[0]?.content?.parts || [];
+    return parts.map((p) => p.text || '').join('').trim();
+  }
+
   const e = new Error(`Unsupported AI provider: ${config.provider}`);
   e.statusCode = 400;
   throw e;
@@ -75,6 +96,11 @@ async function callProvider(config, messages) {
 
 function mapToOpenAi(m) {
   return { role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content?.[0]?.text ?? m.content };
+}
+
+function mapToGemini(m) {
+  const text = m.content?.[0]?.text ?? m.content;
+  return { role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text }] };
 }
 
 function buildSystemPrompt(config) {

@@ -56,6 +56,7 @@ export default function AIAgentSettings() {
               <option value="anthropic">Anthropic</option>
               <option value="openai">OpenAI</option>
               <option value="groq">Groq</option>
+              <option value="gemini">Gemini</option>
             </select>
           </Field>
           <Field label="Model">
@@ -65,6 +66,8 @@ export default function AIAgentSettings() {
               placeholder={
                 config.provider === 'groq'
                   ? 'llama-3.3-70b-versatile'
+                  : config.provider === 'gemini'
+                  ? 'gemini-2.0-flash'
                   : config.provider === 'openai'
                   ? 'gpt-4o-mini'
                   : 'claude-sonnet-4-6'
@@ -78,6 +81,8 @@ export default function AIAgentSettings() {
                 ? 'A key is currently set — leave blank to keep it.'
                 : config.provider === 'groq'
                 ? 'Get a free key at console.groq.com/keys'
+                : config.provider === 'gemini'
+                ? 'Get a free key at aistudio.google.com/apikey'
                 : 'No key set yet.'
             }
           >

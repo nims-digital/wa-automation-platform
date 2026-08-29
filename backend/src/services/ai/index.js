@@ -9,7 +9,7 @@ const HANDOFF_KEYWORDS = [
 
 async function callProvider(config, messages) {
   const apiKey = config.getApiKey();
-  if (!apiKey) {
+  if (!apiKey && config.provider !== 'custom') {
     const e = new Error('AI API key is not configured. Go to Settings → AI Agent.');
     e.statusCode = 400;
     throw e;
@@ -89,9 +89,41 @@ async function callProvider(config, messages) {
     return parts.map((p) => p.text || '').join('').trim();
   }
 
+  if (config.provider === 'custom') {
+    // Generic adapter for simple GET-based Q&A APIs (e.g. free/community Gemini
+    // wrapper APIs). Stateless: no conversation history or system prompt support
+    // — each call only sends the latest user message as the `q` query param.
+    if (!config.customApiUrl) {
+      const e = new Error('Custom API URL is not configured. Go to Settings → AI Agent.');
+      e.statusCode = 400;
+      throw e;
+    }
+    const lastUserText = [...messages].reverse().find((m) => m.role !== 'assistant')?.content?.[0]?.text || '';
+
+    const url = new URL(config.customApiUrl);
+    url.searchParams.set('q', lastUserText);
+    if (apiKey && config.customApiKeyParam) {
+      url.searchParams.set(config.customApiKeyParam, apiKey);
+    }
+
+    const { data } = await axios.get(url.toString(), { timeout: 30000 });
+    const fieldPath = config.customResponseField || 'message';
+    const reply = getByPath(data, fieldPath);
+    if (typeof reply !== 'string' || !reply) {
+      const e = new Error(`Custom API response did not contain a "${fieldPath}" field. Got: ${JSON.stringify(data).slice(0, 200)}`);
+      e.statusCode = 502;
+      throw e;
+    }
+    return reply.trim();
+  }
+
   const e = new Error(`Unsupported AI provider: ${config.provider}`);
   e.statusCode = 400;
   throw e;
+}
+
+function getByPath(obj, path) {
+  return path.split('.').reduce((acc, key) => (acc && typeof acc === 'object' ? acc[key] : undefined), obj);
 }
 
 function mapToOpenAi(m) {

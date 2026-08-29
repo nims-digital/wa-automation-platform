@@ -30,6 +30,11 @@ const aiConfigSchema = new mongoose.Schema(
       onAdmissionCounselorRequest: { type: Boolean, default: true },
       onUncertainty: { type: Boolean, default: true },
     },
+    // Used only when provider === 'custom' — lets an admin plug in any simple
+    // GET-based Q&A API (e.g. "https://api-rebix.zone.id/api/gemini?q=...").
+    customApiUrl: { type: String, default: '' },
+    customApiKeyParam: { type: String, default: 'apikey' }, // query param name the API expects for the key; leave blank if the API needs no key
+    customResponseField: { type: String, default: 'message' }, // dot-path into the JSON response, e.g. "message" or "data.reply"
   },
   { timestamps: true }
 );
@@ -56,3 +61,4 @@ aiConfigSchema.methods.toSafeJSON = function () {
 };
 
 module.exports = mongoose.model('AIConfiguration', aiConfigSchema);
+  

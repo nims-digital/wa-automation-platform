@@ -12,6 +12,7 @@ async function update(req, res) {
   const {
     enabled, provider, apiKey, model, temperature, maxResponseLength,
     systemPrompt, businessInformation, tone, language, greeting, fallbackMessage, handoffTriggers,
+    customApiUrl, customApiKeyParam, customResponseField,
   } = req.body;
 
   const config = await AIConfiguration.getConfig();
@@ -28,6 +29,9 @@ async function update(req, res) {
   if (greeting !== undefined) config.greeting = greeting;
   if (fallbackMessage !== undefined) config.fallbackMessage = fallbackMessage;
   if (handoffTriggers !== undefined) config.handoffTriggers = { ...config.handoffTriggers.toObject(), ...handoffTriggers };
+  if (customApiUrl !== undefined) config.customApiUrl = customApiUrl;
+  if (customApiKeyParam !== undefined) config.customApiKeyParam = customApiKeyParam;
+  if (customResponseField !== undefined) config.customResponseField = customResponseField;
 
   await config.save();
   await logAction({ actor: req.user, action: 'settings.ai.update', ip: req.ip });

@@ -57,23 +57,26 @@ export default function AIAgentSettings() {
               <option value="openai">OpenAI</option>
               <option value="groq">Groq</option>
               <option value="gemini">Gemini</option>
+              <option value="custom">Custom API</option>
             </select>
           </Field>
-          <Field label="Model">
-            <input
-              {...field('model')}
-              className="input"
-              placeholder={
-                config.provider === 'groq'
-                  ? 'llama-3.3-70b-versatile'
-                  : config.provider === 'gemini'
-                  ? 'gemini-2.0-flash'
-                  : config.provider === 'openai'
-                  ? 'gpt-4o-mini'
-                  : 'claude-sonnet-4-6'
-              }
-            />
-          </Field>
+          {config.provider !== 'custom' && (
+            <Field label="Model">
+              <input
+                {...field('model')}
+                className="input"
+                placeholder={
+                  config.provider === 'groq'
+                    ? 'llama-3.3-70b-versatile'
+                    : config.provider === 'gemini'
+                    ? 'gemini-2.0-flash'
+                    : config.provider === 'openai'
+                    ? 'gpt-4o-mini'
+                    : 'claude-sonnet-4-6'
+                }
+              />
+            </Field>
+          )}
           <Field
             label="API key"
             hint={
@@ -83,6 +86,8 @@ export default function AIAgentSettings() {
                 ? 'Get a free key at console.groq.com/keys'
                 : config.provider === 'gemini'
                 ? 'Get a free key at aistudio.google.com/apikey'
+                : config.provider === 'custom'
+                ? 'Only needed if your API requires one — leave blank otherwise.'
                 : 'No key set yet.'
             }
           >
@@ -102,6 +107,27 @@ export default function AIAgentSettings() {
           </Field>
         </div>
       </Card>
+
+      {config.provider === 'custom' && (
+        <Card className="p-5 space-y-4">
+          <div className="font-display text-base text-ink-900 dark:text-ink-50">Custom API configuration</div>
+          <p className="text-xs text-ink-600 dark:text-ink-100/60">
+            For simple GET-based Q&A APIs — one request in, one text reply out. No conversation history or system
+            prompt is sent, since these APIs are typically stateless single-turn endpoints.
+          </p>
+          <Field label="API URL" hint="e.g. https://api-rebix.zone.id/api/gemini — the ?q= parameter is added automatically.">
+            <input {...field('customApiUrl')} className="input" placeholder="https://your-api.example.com/endpoint" />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="API key query parameter name" hint="Leave blank if the API doesn't need a key.">
+              <input {...field('customApiKeyParam')} className="input" placeholder="apikey" />
+            </Field>
+            <Field label="Response field name" hint="The JSON key holding the reply text, e.g. message or data.reply">
+              <input {...field('customResponseField')} className="input" placeholder="message" />
+            </Field>
+          </div>
+        </Card>
+      )}
 
       <Card className="p-5 space-y-4">
         <div className="font-display text-base text-ink-900 dark:text-ink-50">Prompting</div>

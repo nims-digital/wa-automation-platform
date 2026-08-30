@@ -58,21 +58,37 @@ router.post('/', async (req, res) => {
       const signature = req.headers['x-hub-signature-256'];
       const expected = 'sha256=' + crypto.createHmac('sha256', appSecret).update(req.rawBody).digest('hex');
       if (!signature || signature !== expected) {
-        console.warn('[Webhook] Invalid signature — rejecting event.');
+        console.warn('[Webhook] ⚠️ Invalid signature — REJECTING this event entirely. Check that App Secret in Settings → WhatsApp exactly matches Meta App Dashboard → Settings → Basic.');
         return;
       }
+    } else if (!appSecret) {
+      console.log('[Webhook] No App Secret configured — skipping signature verification (fine for testing, not recommended for production).');
     }
 
     const entries = req.body?.entry || [];
+    console.log(`[Webhook] Received ${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}.`);
+
     for (const entry of entries) {
       for (const change of entry.changes || []) {
         const value = change.value;
-        if (value?.messages) await handleIncomingMessages(value);
-        if (value?.statuses) await handleStatusUpdates(value);
+        const kinds = Object.keys(value || {}).filter((k) => ['messages', 'statuses', 'contacts'].includes(k));
+        console.log(`[Webhook] change.field=${change.field} value keys=[${kinds.join(', ')}]`);
+
+        if (value?.messages) {
+          console.log(`[Webhook] ${value.messages.length} inbound message(s) — dispatching to handleIncomingMessages.`);
+          await handleIncomingMessages(value);
+        }
+        if (value?.statuses) {
+          console.log(`[Webhook] ${value.statuses.length} status update(s) — dispatching to handleStatusUpdates.`);
+          await handleStatusUpdates(value);
+        }
+        if (!value?.messages && !value?.statuses) {
+          console.log('[Webhook] Payload had neither messages nor statuses — nothing to do for this change.');
+        }
       }
     }
   } catch (err) {
-    console.error('[Webhook] Processing error:', err.message);
+    console.error('[Webhook] Processing error:', err.stack || err.message);
   }
 });
 
@@ -111,7 +127,10 @@ async function handleIncomingMessages(value) {
   for (const c of value.contacts || []) profileMap[c.wa_id] = c.profile;
 
   for (const waMsg of value.messages || []) {
-    if (alreadyProcessed(waMsg.id)) continue;
+    if (alreadyProcessed(waMsg.id)) {
+      console.log(`[Webhook] Skipping already-processed message id=${waMsg.id} (duplicate delivery from Meta).`);
+      continue;
+    }
 
     const contact = await getOrCreateContact(waMsg.from, profileMap[waMsg.from]?.name);
     const conversation = await getOrCreateConversation(contact, 'AI');
@@ -136,7 +155,10 @@ async function handleIncomingMessages(value) {
 
     metaMessages.markAsRead(waMsg.id).catch(() => {});
 
+    console.log(`[Webhook] conversation=${conversation._id} mode=${conversation.mode} payload.type=${payload.type} hasText=${!!payload.text}`);
+
     if (conversation.mode === 'AI' && payload.type === 'text' && payload.text) {
+      console.log('[Webhook] Mode is AI — calling runAiResponse.');
       await runAiResponse(conversation, contact, payload.text);
     } else if (conversation.mode === 'HUMAN') {
       getIO()?.emit('notification', {
@@ -149,10 +171,16 @@ async function handleIncomingMessages(value) {
 }
 
 async function runAiResponse(conversation, contact, incomingText) {
+  console.log(`[AI] runAiResponse ENTERED for conversation=${conversation._id} text="${incomingText.slice(0, 50)}"`);
   try {
     const { replyText, handoff, config } = await aiService.generateReply(conversation._id, incomingText);
-    if (!config.enabled) return;
+    console.log(`[AI] generateReply returned: enabled=${config.enabled} provider=${config.provider} handoff=${handoff} replyLength=${replyText?.length || 0}`);
+    if (!config.enabled) {
+      console.log('[AI] AI Agent is disabled in Settings — not sending anything.');
+      return;
+    }
 
+    console.log('[AI] Calling sendOutboundMessage with the AI reply...');
     await require('../services/messageService').sendOutboundMessage({
       conversationId: conversation._id,
       waId: contact.waId,
@@ -160,6 +188,7 @@ async function runAiResponse(conversation, contact, incomingText) {
       text: replyText,
       origin: 'ai',
     });
+    console.log('[AI] sendOutboundMessage completed without throwing.');
 
     if (handoff) {
       conversation.mode = 'HUMAN';
@@ -174,7 +203,7 @@ async function runAiResponse(conversation, contact, incomingText) {
       await logAction({ action: 'conversation.ai_handoff', targetType: 'Conversation', targetId: conversation._id });
     }
   } catch (err) {
-    console.error('[AI] Failed to generate/send AI response:', err.message);
+    console.error('[AI] Failed to generate/send AI response:', err.stack || err.message);
   }
 }
 

@@ -19,6 +19,11 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
 function createApp() {
   const app = express();
 
+  // Render, Vercel, and most PaaS hosts sit behind one reverse-proxy hop —
+  // trusting it lets Express (and express-rate-limit) read the real client IP
+  // from X-Forwarded-For instead of misreporting it as the proxy's own IP.
+  app.set('trust proxy', 1);
+
   app.use(helmet());
   app.use(compression());
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));

@@ -109,8 +109,15 @@ async function callProvider(config, messages) {
     const { data } = await axios.get(url.toString(), { timeout: 30000 });
     const fieldPath = config.customResponseField || 'message';
     const reply = getByPath(data, fieldPath);
-    if (typeof reply !== 'string' || !reply) {
-      const e = new Error(`Custom API response did not contain a "${fieldPath}" field. Got: ${JSON.stringify(data).slice(0, 200)}`);
+    if (reply === undefined) {
+      const e = new Error(`Custom API response has no "${fieldPath}" field. Got: ${JSON.stringify(data).slice(0, 200)}`);
+      e.statusCode = 502;
+      throw e;
+    }
+    if (typeof reply !== 'string' || !reply.trim()) {
+      const e = new Error(
+        `Custom API's "${fieldPath}" field came back empty for this message — likely the third-party API itself failed or rate-limited this request, not a config issue.`
+      );
       e.statusCode = 502;
       throw e;
     }
@@ -184,6 +191,10 @@ async function detectHumanHandoff(config, text, aiReplyText) {
 
 async function generateReply(conversationId, incomingText) {
   const config = await AIConfiguration.getConfig();
+  if (!config.enabled) {
+    return { replyText: config.fallbackMessage, handoff: false, config };
+  }
+
   const history = await loadHistory(conversationId);
   const messages = [...history, { role: 'user', content: [{ type: 'text', text: incomingText }] }];
   let replyText;

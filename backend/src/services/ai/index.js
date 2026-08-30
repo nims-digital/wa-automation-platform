@@ -179,11 +179,15 @@ async function classifyMessage(text) {
   return { needsHandoff, category: needsHandoff ? 'handoff_request' : 'general' };
 }
 
-async function detectHumanHandoff(config, text, aiReplyText) {
+async function detectHumanHandoff(config, text, aiReplyText, { skipUncertaintyCheck = false } = {}) {
   if (!config.enabled) return false;
   const triggers = config.handoffTriggers || {};
   if (triggers.onHumanRequest && detectHandoffKeywords(text)) return true;
-  if (triggers.onUncertainty && /i'?m not (fully )?sure|i don'?t have that information|cannot confirm/i.test(aiReplyText || '')) {
+  if (
+    !skipUncertaintyCheck &&
+    triggers.onUncertainty &&
+    /i'?m not (fully )?sure|i don'?t have that information|cannot confirm/i.test(aiReplyText || '')
+  ) {
     return true;
   }
   return false;
@@ -198,13 +202,18 @@ async function generateReply(conversationId, incomingText) {
   const history = await loadHistory(conversationId);
   const messages = [...history, { role: 'user', content: [{ type: 'text', text: incomingText }] }];
   let replyText;
+  let technicalFailure = false;
   try {
     replyText = await callProvider(config, messages);
   } catch (err) {
     console.error('[AI] generateReply failed:', err.message);
     replyText = config.fallbackMessage;
+    technicalFailure = true;
   }
-  const handoff = await detectHumanHandoff(config, incomingText, replyText);
+  // On a technical failure we still want to honor an explicit "let me talk to a
+  // human" request from the customer's own message — just not the coincidental
+  // uncertainty-phrase match against our own fallback wording (see skipUncertaintyCheck).
+  const handoff = await detectHumanHandoff(config, incomingText, replyText, { skipUncertaintyCheck: technicalFailure });
   return { replyText: replyText || config.fallbackMessage, handoff, config };
 }
 
